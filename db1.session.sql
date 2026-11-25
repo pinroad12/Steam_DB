@@ -1,3 +1,1 @@
-SELECT DATABASE();
-
-SHOW TABLES;
+SHOW COLUMNS FROM steammate.game;
