@@ -60,6 +60,7 @@ dkms.conf
 # Python
 .venv/
 __pycache__/
+*.pyc
 
 # Raw and processed datasets
 data/raw/
