@@ -19,7 +19,7 @@ USE `steammate` ;
 -- -----------------------------------------------------
 CREATE TABLE IF NOT EXISTS `steammate`.`game` (
   `game_id` INT UNSIGNED NOT NULL,
-  `game_name` VARCHAR(255) NOT NULL,
+  `game_name` VARCHAR(500) NOT NULL,
   `release_date` DATE NULL,
   `price` DECIMAL(10,2) NULL,
   `header_image` VARCHAR(2048) NULL,
