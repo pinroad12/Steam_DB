@@ -52,4 +52,19 @@ Mkfile.old
 dkms.conf
 *.csv
 *.sql.gz
-*.bak
+
+# Local database credentials
+.env
+.env.local
+
+# Python
+.venv/
+__pycache__/
+
+# Raw and processed datasets
+data/raw/
+data/processed/
+
+# MySQL Workbench temporary files
+*.mwb.bak
+*.mwb~
