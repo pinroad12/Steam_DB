@@ -68,6 +68,11 @@ data/processed/
 # 사용자 데이터 분석 결과
 data/reports/
 
+backups/
+steammate_before.sql
+steammate_final.sql
+steammate_final.zip
+
 # MySQL Workbench temporary files
 *.mwb.bak
 *.mwb~
