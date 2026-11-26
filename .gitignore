@@ -65,6 +65,8 @@ __pycache__/
 # Raw and processed datasets
 data/raw/
 data/processed/
+# 사용자 데이터 분석 결과
+data/reports/
 
 # MySQL Workbench temporary files
 *.mwb.bak
