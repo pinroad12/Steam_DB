@@ -1,0 +1,6 @@
+{# 진행 단계 표시. 사용: {% set flow_current = 2 %} 후 include #}
+<ol class="flow-steps" aria-label="진행 단계">
+  <li class="flow-steps__item{% if flow_current == 1 %} is-current{% endif %}"{% if flow_current == 1 %} aria-current="step"{% endif %}><span class="flow-steps__no">01</span> 게임 입력</li>
+  <li class="flow-steps__item{% if flow_current == 2 %} is-current{% endif %}"{% if flow_current == 2 %} aria-current="step"{% endif %}><span class="flow-steps__no">02</span> 메이트 매칭</li>
+  <li class="flow-steps__item{% if flow_current == 3 %} is-current{% endif %}"{% if flow_current == 3 %} aria-current="step"{% endif %}><span class="flow-steps__no">03</span> 게임 추천</li>
+</ol>
