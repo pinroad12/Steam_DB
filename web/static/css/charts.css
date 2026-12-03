@@ -1,0 +1,32 @@
+/* 점수 시각화 컴포넌트 (원형 진행 그래프, 가로 막대). 5~7차에서 재사용한다. */
+
+/* 원형 그래프: 크기는 --gauge-size 로 조절 */
+.gauge { --gauge-size: 120px; position: relative; flex: none; width: var(--gauge-size); height: var(--gauge-size); }
+.gauge--lg { --gauge-size: 184px; }
+.gauge--md { --gauge-size: 120px; }
+.gauge--sm { --gauge-size: 92px; }
+.gauge svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge__track, .gauge__arc { fill: none; stroke-width: 9; }
+.gauge--sm .gauge__track, .gauge--sm .gauge__arc { stroke-width: 11; }
+.gauge--sm .gauge__unit { display: none; } /* 작은 그래프는 숫자만 표시 (스크린리더에는 aria-label 로 '점' 제공) */
+.gauge--sm .gauge__value { font-size: calc(var(--gauge-size) * 0.23); }
+.gauge__track { stroke: var(--border); }
+.gauge__arc { stroke: var(--accent); stroke-linecap: butt; transition: stroke-dasharray 0.6s ease; }
+.gauge__text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 2px; }
+.gauge__value { font-size: calc(var(--gauge-size) * 0.24); font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.gauge__unit { color: var(--text-muted); font-size: calc(var(--gauge-size) * 0.1); font-weight: 600; }
+
+/* 가로 막대: 길이는 0~100 점수 그대로, 색상은 지표별 변수를 사용 */
+.metric { --metric-color: var(--accent); min-width: 0; }
+.metric--ownership { --metric-color: var(--metric-ownership); }
+.metric--playtime { --metric-color: var(--metric-playtime); }
+.metric--genre { --metric-color: var(--metric-genre); }
+.metric--me { --metric-color: var(--me); }
+.metric--mate { --metric-color: var(--mate); }
+.metric--tag { --metric-color: var(--metric-genre); }
+.metric--experience { --metric-color: var(--metric-playtime); }
+.metric__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+.metric__label { color: var(--text-muted); overflow-wrap: anywhere; }
+.metric__value { font-weight: 700; font-variant-numeric: tabular-nums; }
+.metric__track { height: 8px; overflow: hidden; background: var(--border); border-radius: 999px; }
+.metric__fill { height: 100%; background: var(--metric-color); border-radius: 999px; transition: width 0.6s ease; }
