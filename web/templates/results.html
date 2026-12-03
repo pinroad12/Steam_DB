@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% set nav_active = 'match' %}
+{% set flow_current = 2 %}
+
+{% block title %}메이트 추천 결과 - SteamMate{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="results-page" data-results>
+  <div class="container">
+    {% include "partials/flow_steps.html" %}
+
+    <noscript><p class="card notice">이 화면은 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</p></noscript>
+    <p class="card info-card flash-note" id="flash-note" role="status" hidden></p>
+
+    {# 분석 로딩 #}
+    <section class="card analyzing" id="view-loading" hidden role="status" aria-live="polite">
+      <div class="analyzing__icon" aria-hidden="true">{{ icon("users") }}</div>
+      <h1 class="analyzing__title">당신과 닮은 메이트를 찾고 있어요.</h1>
+      <p class="analyzing__text">보유 게임, 플레이 시간, 선호 장르를 분석하고 있습니다.</p>
+      <div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
+      <p class="analyzing__note">분석 중입니다. 잠시만 기다려 주세요.</p>
+    </section>
+
+    {# 오류 #}
+    <section class="card state-card" id="view-error" hidden>
+      <h1 class="state-card__title">분석을 완료하지 못했습니다</h1>
+      <p class="state-card__text" id="error-text"></p>
+      <div class="state-card__actions">
+        <button class="btn btn--primary" type="button" id="retry-btn">다시 시도</button>
+        <a class="btn btn--ghost" href="{{ url_for('match_page') }}">입력 정보 수정</a>
+      </div>
+    </section>
+
+    {# 추천 후보 없음 #}
+    <section class="card state-card" id="view-empty" hidden>
+      <h1 class="state-card__title">추천할 수 있는 메이트를 찾지 못했습니다</h1>
+      <p class="state-card__text">입력한 게임을 보유한 이용자가 데이터셋에 없습니다. 보유 게임을 더 추가하거나 다른 게임을 입력해 다시 시도해 보세요.</p>
+      <div class="state-card__actions">
+        <a class="btn btn--primary" href="{{ url_for('match_page') }}">입력 화면으로 돌아가기</a>
+      </div>
+    </section>
+
+    {# 결과 #}
+    <div id="view-results" hidden>
+      <header class="results-header">
+        <div class="results-header__text">
+          <h1 class="results-header__title" id="results-title">당신의 게임 메이트</h1>
+          <p class="results-header__lead" id="results-lead"></p>
+        </div>
+        <div class="results-actions">
+          <a class="btn btn--ghost" href="{{ url_for('match_page') }}" id="edit-link">{{ icon("arrow-left", "btn__icon") }} 입력 정보 수정</a>
+          <button class="btn btn--secondary" type="button" id="rerun-btn">{{ icon("refresh", "btn__icon") }} 다시 분석하기</button>
+        </div>
+      </header>
+
+      <ul class="stat-tiles" aria-label="나의 입력 정보 요약">
+        <li class="stat-tile"><span class="stat-tile__label">보유 게임</span><span class="stat-tile__value" id="tile-owned">-</span></li>
+        <li class="stat-tile"><span class="stat-tile__label">플레이한 게임</span><span class="stat-tile__value" id="tile-played">-</span></li>
+        <li class="stat-tile"><span class="stat-tile__label">총 플레이 시간</span><span class="stat-tile__value" id="tile-time">-</span></li>
+      </ul>
+
+      <details class="card help" id="help">
+        <summary class="help__summary">유사도는 어떻게 계산되나요?</summary>
+        <div class="help__body">
+          <p>종합 유사도는 세 가지 유사도(각 0~100점)에 가중치를 곱해 더한 점수이며, 종합 유사도가 높은 순서로 추천합니다. 동점이면 이용자 ID가 작은 순서입니다.</p>
+          <dl class="help__list">
+            <div class="help__item help__item--ownership">
+              <dt>보유 게임 유사도 <span class="help__weight">40%</span></dt>
+              <dd>내가 입력한 보유 게임 중 상대도 보유한 게임의 비율입니다. 입력한 게임을 하나도 보유하지 않은 이용자는 후보에서 제외됩니다.</dd>
+            </div>
+            <div class="help__item help__item--playtime">
+              <dt>플레이 시간 유사도 <span class="help__weight">30%</span></dt>
+              <dd>두 사람이 모두 플레이한(0분 초과) 공통 게임의 플레이 시간 차이로 계산합니다. 차이가 5시간 이하면 100점, 10시간 이하 80점, 20시간 이하 60점, 50시간 이하 40점, 그보다 크면 20점이며 이 점수들의 평균을 사용합니다. 공통으로 플레이한 게임이 3개 미만이면 0점으로 처리됩니다.</dd>
+            </div>
+            <div class="help__item help__item--genre">
+              <dt>장르 유사도 <span class="help__weight">30%</span></dt>
+              <dd>내가 플레이한 게임들의 장르 중, 상대가 플레이한 게임에서도 나타나는 장르의 비율입니다. 내가 플레이한 게임이 없으면 계산되지 않아 0점이 됩니다.</dd>
+            </div>
+          </dl>
+          <p class="help__note">종합 유사도 100점은 현재 알고리즘의 조건(보유 게임, 플레이 시간, 장르)을 모두 충족했다는 뜻이며, 두 이용자의 실제 전체 취향이 완전히 같다는 의미는 아닙니다.</p>
+        </div>
+      </details>
+
+      <div class="results-grid">
+        <div id="best-slot"></div>
+        <div class="results-others">
+          <ol class="mate-list" id="others"></ol>
+          <p class="card info-card" id="others-empty" hidden>이번 분석에서 추천할 수 있는 이용자는 1명입니다.</p>
+        </div>
+      </div>
+
+      <p class="data-notice">추천 결과는 수집된 데이터셋 및 이용자가 입력한 게임 정보를 기준으로 계산됩니다. 현재 활동 중인 실제 Steam 이용자 또는 실시간 매칭 결과를 의미하지 않습니다.</p>
+    </div>
+  </div>
+
+  <template id="tpl-best">
+    <article class="mate-card mate-card--best">
+      <p class="mate-card__ribbon">{{ icon("trophy") }}<span>BEST MATCH · 추천 1위</span></p>
+      <div class="mate-card__identity">
+        <span class="avatar avatar--lg" aria-hidden="true">{{ icon("user") }}</span>
+        <h2 class="mate-card__name"></h2>
+      </div>
+      <div class="mate-card__gauge" data-slot="gauge"></div>
+      <div class="mate-card__metrics" data-slot="metrics"></div>
+      <div class="mate-card__actions">
+        <a class="btn btn--primary" data-link="profile">상세 프로필 보기</a>
+        <a class="btn btn--ghost" data-link="recommendations">게임 추천 보기</a>
+      </div>
+    </article>
+  </template>
+
+  <template id="tpl-other">
+    <li>
+      <article class="mate-card mate-card--compact">
+        <div class="mate-card__top">
+          <span class="rank-badge"></span>
+          <span class="avatar" aria-hidden="true">{{ icon("user") }}</span>
+          <h3 class="mate-card__name"></h3>
+          <div class="mate-card__gauge" data-slot="gauge"></div>
+        </div>
+        <div class="mate-card__metrics mate-card__metrics--row" data-slot="metrics"></div>
+        <div class="mate-card__actions">
+          <a class="btn btn--primary btn--sm" data-link="profile">상세 프로필 보기</a>
+          <a class="btn btn--ghost btn--sm" data-link="recommendations">게임 추천 보기</a>
+        </div>
+      </article>
+    </li>
+  </template>
+</section>
+{% endblock %}
+
+{% block page_js %}<script type="module" src="{{ url_for('static', filename='js/results.js') }}"></script>{% endblock %}
