@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% set nav_active = 'match' %}
+
+{% block title %}나의 게임 라이브러리 - SteamMate{% endblock %}
+{% block page_css %}<link rel="stylesheet" href="{{ url_for('static', filename='css/match.css') }}">{% endblock %}
+
+{% block content %}
+<section class="match-page" data-match data-demo-requested="{{ '1' if demo_requested else '0' }}">
+  <div class="container">
+    {% set flow_current = 1 %}{% include "partials/flow_steps.html" %}
+
+    <header class="match-header">
+      <h1 class="match-header__title">나의 게임 라이브러리</h1>
+      <p class="match-header__lead">보유한 게임과 플레이 시간을 입력해 주세요.</p>
+    </header>
+
+    <noscript><p class="card notice">이 화면은 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</p></noscript>
+
+    <div class="card nickname-card">
+      <div class="nickname-card__head">
+        <label class="field-label" for="nickname">닉네임</label>
+        <span class="field-counter" id="nickname-counter" aria-hidden="true">0 / 100</span>
+      </div>
+      <input class="input" id="nickname" type="text" maxlength="100" autocomplete="off" placeholder="메이트에게 보여줄 닉네임을 입력해 주세요" aria-describedby="nickname-msg">
+      <p class="field-msg" id="nickname-msg" hidden></p>
+    </div>
+
+    <div class="match-grid">
+      <section class="card panel panel--search" aria-labelledby="search-title">
+        <h2 class="panel__title" id="search-title">게임 검색</h2>
+
+        <div class="search-field">
+          {{ icon("search", "search-field__icon") }}
+          <label class="visually-hidden" for="game-search">게임명 검색</label>
+          <input class="input search-field__input" id="game-search" type="search" autocomplete="off" spellcheck="false" placeholder="게임명을 입력해 보세요 (예: Civilization V)" aria-controls="search-list">
+        </div>
+
+        <div class="panel__body" id="search-body" aria-busy="false">
+          <div class="empty-state" id="search-guide">
+            <p class="empty-state__title">검색창에 게임명을 입력해 보세요.</p>
+            <p class="empty-state__text">보유한 게임을 검색하고 목록에 추가할 수 있습니다.</p>
+          </div>
+
+          <div class="status-line" id="search-loading" hidden><span class="spinner" aria-hidden="true"></span> 검색 중...</div>
+
+          <div class="empty-state" id="search-empty" hidden>
+            <p class="empty-state__title" id="search-empty-title"></p>
+            <p class="empty-state__text">철자를 확인하거나 다른 검색어로 다시 시도해 보세요.</p>
+          </div>
+
+          <div class="empty-state empty-state--error" id="search-error" hidden>
+            <p class="empty-state__title" id="search-error-text"></p>
+            <button class="btn btn--ghost btn--sm" type="button" id="search-retry">다시 시도</button>
+          </div>
+
+          <ul class="game-list" id="search-list" hidden></ul>
+
+          <div class="load-more" id="search-more" hidden>
+            <p class="field-msg" id="more-error" hidden>결과를 더 불러오지 못했습니다.</p>
+            <button class="btn btn--ghost" type="button" id="more-btn">더 보기</button>
+          </div>
+        </div>
+        <p class="visually-hidden" id="search-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="card panel panel--selected" aria-labelledby="selected-title">
+        <div class="panel__head">
+          <h2 class="panel__title" id="selected-title">나의 보유 게임 <span class="panel__count" id="selected-count">0</span></h2>
+          <div class="panel__actions">
+            <button class="btn btn--ghost btn--sm" type="button" id="demo-btn">체험 데이터 불러오기</button>
+            <button class="btn btn--ghost btn--sm" type="button" id="reset-btn">전체 초기화</button>
+          </div>
+        </div>
+
+        <p class="field-msg field-msg--info" id="selected-msg" role="status" hidden></p>
+
+        <div class="panel__body panel__body--selected">
+          <div class="empty-state" id="selected-empty">
+            <p class="empty-state__title">아직 추가한 게임이 없습니다.</p>
+            <p class="empty-state__text">왼쪽 검색창에서 보유한 게임을 찾아 추가해 주세요.</p>
+          </div>
+          <ul class="game-list game-list--selected" id="selected-list" hidden></ul>
+        </div>
+
+        <div class="summary" aria-labelledby="summary-title">
+          <h3 class="summary__title" id="summary-title">입력 현황</h3>
+          <dl class="summary__stats">
+            <div class="summary__stat"><dt>전체 보유 게임</dt><dd id="sum-owned">0개</dd></div>
+            <div class="summary__stat"><dt>플레이한 게임</dt><dd id="sum-played">0개</dd></div>
+            <div class="summary__stat"><dt>총 플레이 시간</dt><dd id="sum-time">0시간</dd></div>
+          </dl>
+          <ul class="checklist" id="sum-conditions"></ul>
+          <p class="field-msg field-msg--warn" id="sum-warning" hidden></p>
+        </div>
+
+        <div class="start">
+          <button class="btn btn--primary btn--lg start__btn" type="button" id="start-btn" disabled>메이트 분석 시작 {{ icon("arrow-right", "btn__icon") }}</button>
+          <p class="start__hint" id="start-hint"></p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script type="application/json" id="demo-data">{{ {"nickname": demo_nickname, "games": demo_games} | tojson }}</script>
+
+  <template id="tpl-result-row">
+    <li class="game-row">
+      <img class="game-thumb row-thumb" width="460" height="215" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>
+      <div class="game-row__body"><span class="game-row__name"></span></div>
+      <button class="btn btn--ghost btn--sm row-add" type="button">
+        <span class="row-add__plus">{{ icon("plus") }}</span><span class="row-add__check">{{ icon("check") }}</span>
+        <span class="row-add__label">추가</span>
+      </button>
+    </li>
+  </template>
+
+  <template id="tpl-selected-row">
+    <li class="sel-item">
+      <img class="game-thumb sel-item__thumb" width="460" height="215" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>
+      <div class="sel-item__main">
+        <p class="sel-item__name"></p>
+        <div class="sel-item__controls">
+          <label class="check"><input type="checkbox" data-role="played"><span>플레이함</span></label>
+          <div class="hours">
+            <input class="input hours__input" type="text" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="0" data-role="hours">
+            <span class="hours__unit">시간</span>
+          </div>
+          <span class="sel-item__zero" data-role="zero">미플레이 · 0분</span>
+        </div>
+        <p class="field-msg" data-role="msg" hidden></p>
+      </div>
+      <button class="icon-btn" type="button" data-role="remove">{{ icon("trash") }}</button>
+    </li>
+  </template>
+</section>
+
+{% include "partials/confirm_modal.html" %}
+{% endblock %}
+
+{% block page_js %}<script type="module" src="{{ url_for('static', filename='js/match.js') }}"></script>{% endblock %}
