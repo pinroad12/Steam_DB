@@ -1,0 +1,21 @@
+{% from "partials/icons.html" import icon %}
+<header class="navbar" data-navbar>
+  <div class="container navbar__inner">
+    <a class="navbar__brand" href="{{ url_for('index') }}" aria-label="SteamMate 홈">
+      <span class="navbar__logo">{{ icon("gamepad") }}</span>
+      <span class="navbar__name">SteamMate</span>
+    </a>
+
+    <button class="navbar__toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="메뉴 열기" data-nav-toggle>
+      <span class="navbar__toggle-open">{{ icon("menu") }}</span>
+      <span class="navbar__toggle-close">{{ icon("close") }}</span>
+    </button>
+
+    <nav class="navbar__menu" id="primary-nav" aria-label="주요 메뉴" data-nav-menu>
+      <a class="navbar__link" href="{{ url_for('index') }}" data-nav="home"{% if nav_active == 'home' %} aria-current="page"{% endif %}>홈</a>
+      <a class="navbar__link" href="{{ url_for('match_page') }}" data-nav="match"{% if nav_active == 'match' %} aria-current="page"{% endif %}>메이트 찾기</a>
+      <a class="navbar__link" href="{{ url_for('index') }}#about" data-nav="about">서비스 소개</a>
+      <button class="navbar__link navbar__login" type="button" data-modal-open="login-modal">로그인</button>
+    </nav>
+  </div>
+</header>
