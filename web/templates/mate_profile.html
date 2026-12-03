@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% set nav_active = 'match' %}
+{% set flow_current = 2 %}
+
+{% block title %}메이트 상세 프로필 - SteamMate{% endblock %}
+{% block page_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/charts.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/results.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="profile-page" data-profile data-user-id="{{ user_id }}">
+  <div class="container">
+    {% include "partials/flow_steps.html" %}
+
+    <noscript><p class="card notice">이 화면은 JavaScript가 필요합니다. 브라우저 설정에서 JavaScript를 켜 주세요.</p></noscript>
+
+    <a class="btn btn--ghost btn--sm profile-back" href="{{ url_for('match_results_page') }}">{{ icon("arrow-left", "btn__icon") }} 추천 결과로 돌아가기</a>
+
+    <div id="view-profile" hidden>
+      {# 메이트 기본 프로필 (W1 매칭 결과) #}
+      <section class="card profile-card" aria-labelledby="profile-name">
+        <span class="avatar avatar--lg" aria-hidden="true">{{ icon("user") }}</span>
+        <div class="profile-card__main">
+          <p class="profile-card__rank"><span class="rank-badge" id="profile-rank"></span></p>
+          <h1 class="profile-card__name" id="profile-name"></h1>
+          <p class="profile-card__id" id="profile-id"></p>
+          <div class="profile-card__actions">
+            <button class="btn btn--secondary" type="button" data-modal-open="friend-modal">친구 추가</button>
+            <a class="btn btn--primary" id="find-games-link">함께할 게임 찾기 {{ icon("arrow-right", "btn__icon") }}</a>
+          </div>
+        </div>
+        <div class="profile-card__gauge" id="profile-gauge"></div>
+      </section>
+
+      {# W2 로딩 / 오류 #}
+      <div class="card state-card profile-state" id="dash-loading" role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <p class="state-card__text">메이트의 게임 활동 정보를 불러오는 중입니다...</p>
+      </div>
+      <div class="card state-card profile-state" id="dash-error" hidden>
+        <h2 class="state-card__title" id="dash-error-title">프로필을 불러오지 못했습니다</h2>
+        <p class="state-card__text" id="dash-error-text"></p>
+        <div class="state-card__actions">
+          <button class="btn btn--primary" type="button" id="dash-retry">다시 시도</button>
+          <a class="btn btn--ghost" href="{{ url_for('match_results_page') }}">추천 결과로 돌아가기</a>
+        </div>
+      </div>
+
+      <div id="dash" hidden>
+        {# 활동 정보 요약 #}
+        <ul class="stat-tiles" aria-label="메이트 활동 정보">
+          <li class="stat-tile"><span class="stat-tile__label">전체 보유 게임</span><span class="stat-tile__value" id="tile-owned">-</span></li>
+          <li class="stat-tile"><span class="stat-tile__label">플레이한 게임</span><span class="stat-tile__value" id="tile-played">-</span></li>
+          <li class="stat-tile"><span class="stat-tile__label">총 플레이 시간</span><span class="stat-tile__value" id="tile-time">-</span></li>
+        </ul>
+
+        <div class="dash-grid">
+          {# 유사도 분석 #}
+          <section class="card dash-card" aria-labelledby="sim-title">
+            <h2 class="dash-card__title" id="sim-title">나와의 유사도 분석</h2>
+            <div class="radar" id="radar-wrap">
+              <canvas id="radar-canvas" role="img" aria-label="나와의 세부 유사도 레이더 차트"></canvas>
+            </div>
+            <p class="field-msg field-msg--info" id="radar-fallback" hidden>레이더 차트를 불러오지 못했습니다. 아래 막대그래프에서 세부 점수를 확인할 수 있습니다.</p>
+            <div class="sim-bars" id="sim-bars"></div>
+          </section>
+
+          {# 활동량 비교 #}
+          <section class="card dash-card" aria-labelledby="cmp-title">
+            <h2 class="dash-card__title" id="cmp-title">나와 메이트의 활동량 비교</h2>
+            <div class="legend" aria-hidden="true">
+              <span class="legend__item legend__item--me">나</span>
+              <span class="legend__item legend__item--mate">메이트</span>
+            </div>
+            <div class="compare-list" id="compare-list"></div>
+            <p class="dash-note">나의 데이터는 직접 입력한 게임 목록, 메이트의 데이터는 수집된 데이터셋의 기록입니다. 실제 Steam 계정 전체 활동량을 비교한 값이 아닙니다.</p>
+          </section>
+
+          {# 선호 장르 #}
+          <section class="card dash-card" aria-labelledby="genre-title">
+            <h2 class="dash-card__title" id="genre-title">선호 장르 TOP 5</h2>
+            <ol class="genre-list" id="genre-list"></ol>
+            <p class="field-msg field-msg--info" id="genre-empty" hidden>플레이 기록이 있는 장르가 없습니다.</p>
+            <p class="dash-note">장르별 플레이 시간 기준입니다. 한 게임이 여러 장르에 속하면 플레이 시간이 각 장르에 중복 집계될 수 있습니다.</p>
+          </section>
+
+          {# 선호 태그 #}
+          <section class="card dash-card" aria-labelledby="tag-title">
+            <h2 class="dash-card__title" id="tag-title">선호 태그 TOP 20</h2>
+            <ol class="tag-chips" id="tag-chips"></ol>
+            <p class="field-msg field-msg--info" id="tag-empty" hidden>플레이 기록이 있는 태그가 없습니다.</p>
+            <p class="dash-note">플레이 시간 기준 상위 태그이며, 상위 5개를 강조해 표시합니다.</p>
+          </section>
+        </div>
+
+        {# 게임 라이브러리 #}
+        <section class="card library" aria-labelledby="lib-title">
+          <div class="library__head">
+            <h2 class="dash-card__title" id="lib-title">게임 라이브러리</h2>
+            <div class="filters" role="group" aria-label="게임 목록 필터">
+              <button class="filter" type="button" data-filter="all" aria-pressed="true">전체 <span class="filter__count" data-count="all">0</span></button>
+              <button class="filter" type="button" data-filter="common" aria-pressed="false">공통 보유 <span class="filter__count" data-count="common">0</span></button>
+              <button class="filter" type="button" data-filter="played" aria-pressed="false">플레이한 게임 <span class="filter__count" data-count="played">0</span></button>
+            </div>
+          </div>
+          <p class="dash-note lib-note">공통 보유는 내가 입력한 게임 목록과 같은 게임(game_id)입니다. 플레이 시간 순으로 정렬되어 있습니다.</p>
+          <ul class="lib-list" id="lib-list"></ul>
+          <p class="empty-state__text lib-empty" id="lib-empty" hidden></p>
+          <div class="lib-more" id="lib-more" hidden>
+            <p class="lib-more__status" id="lib-status"></p>
+            <button class="btn btn--ghost" type="button" id="lib-more-btn">더 보기</button>
+          </div>
+        </section>
+
+        <section class="card cta-card">
+          <div>
+            <h2 class="cta-card__title">이 메이트와 함께할 게임을 찾아볼까요?</h2>
+            <p class="cta-card__text">공통으로 보유한 게임과 서로에게 어울리는 게임을 추천받을 수 있습니다.</p>
+          </div>
+          <a class="btn btn--primary btn--lg" id="cta-link">함께할 게임 추천 보기 {{ icon("arrow-right", "btn__icon") }}</a>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <template id="tpl-lib-row">
+    <li class="lib-row">
+      <img class="game-thumb lib-row__thumb" width="460" height="215" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-fallback>
+      <div class="lib-row__body">
+        <p class="lib-row__name"></p>
+        <p class="lib-row__badges"><span class="badge badge--common" hidden>공통 보유</span></p>
+      </div>
+      <div class="lib-row__times">
+        <p class="lib-row__time lib-row__time--mate"><span class="lib-row__who">메이트</span><span class="lib-row__value"></span></p>
+        <p class="lib-row__time lib-row__time--me" hidden><span class="lib-row__who">나</span><span class="lib-row__value"></span></p>
+      </div>
+    </li>
+  </template>
+</section>
+
+<dialog class="modal" id="friend-modal" aria-labelledby="friend-modal-title" aria-describedby="friend-modal-desc">
+  <div class="modal__panel">
+    <h2 class="modal__title" id="friend-modal-title">친구 추가는 시연용입니다</h2>
+    <p class="modal__text" id="friend-modal-desc">SteamMate는 학술 프로젝트로, 실제 친구 관계가 생성되거나 저장되지 않습니다. 로그인과 Steam 프로필 연동도 제공하지 않습니다.</p>
+    <div class="modal__actions">
+      <button class="btn btn--primary" type="button" data-modal-close>확인</button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block page_js %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}" defer></script>
+<script type="module" src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}
