@@ -1,0 +1,113 @@
+/* PAGE 05 함께 즐길 게임 추천 (공통: base.css, 시각화: charts.css, 카드/아바타/요약: results.css) */
+
+.reco-page { --reco-thumb-w: 120px; /* 게임 이미지 가로 (460:215 비율 유지) */ padding-block: 32px 80px; }
+.reco-back { margin-bottom: 16px; }
+.reco-header { margin-bottom: 20px; }
+.reco-header__title { font-size: clamp(26px, 3.8vw, 36px); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+.reco-header__lead { margin-top: 8px; color: var(--text-muted); }
+
+/* 나와 메이트 요약 */
+.pair { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 16px; padding: 22px 28px; }
+.pair__person { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; }
+.pair__person--mate { justify-content: flex-end; text-align: right; flex-direction: row-reverse; }
+.pair__text { min-width: 0; }
+.pair__role { color: var(--text-muted); font-size: 13px; }
+.pair__name { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.pair__center { display: flex; flex-direction: column; align-items: center; flex: none; }
+.pair__center .gauge { --gauge-size: 108px; }
+.pair__center .gauge__value { font-size: 23px; }
+.pair__caption { margin-top: 4px; color: var(--text-muted); font-size: 12.5px; }
+.pair .avatar--mate { color: var(--mate); background: rgba(145, 134, 207, 0.12); border-color: rgba(145, 134, 207, 0.4); }
+.pair__person--me .avatar { color: var(--me); }
+.tile-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: -4px 0 16px; color: var(--text-muted); font-size: 13px; }
+
+/* 탭 */
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.tab {
+  min-height: 42px; padding: 8px 18px; background: transparent; color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), background-color var(--transition);
+}
+.tab:hover { color: var(--text); border-color: #3A506B; }
+.tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.tab[aria-selected="true"] { color: #07111F; background: var(--accent); border-color: var(--accent); }
+
+.reco-panel > * + * { margin-top: 16px; }
+.algo { padding: 20px 24px; color: var(--text-muted); font-size: 14.5px; }
+.algo p + p, .algo p + ul, .algo ul + p { margin-top: 10px; }
+.algo strong { color: var(--text); }
+.algo__title { margin-bottom: 8px; color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; }
+.algo__list { padding-left: 18px; list-style: disc; }
+.algo__note { font-size: 13px; color: #7B8BA0; }
+.reco-state { padding: 36px 24px; }
+.reco-state .spinner { display: inline-block; margin-bottom: 10px; }
+.reco-count { margin-bottom: 12px; color: var(--text-muted); font-size: 14px; }
+.reco-list { display: grid; gap: 12px; }
+.reco-more { display: flex; justify-content: center; margin-top: 16px; }
+
+/* 추천 카드 */
+.reco-card {
+  display: grid; grid-template-columns: var(--reco-thumb-w) minmax(0, 1fr); align-items: start; gap: 16px;
+  padding: 14px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+.reco-card--score { grid-template-columns: var(--reco-thumb-w) minmax(0, 1fr) auto; }
+.reco-card__thumb { width: var(--reco-thumb-w); }
+.reco-card__main { display: grid; gap: 10px; min-width: 0; }
+.reco-card__head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.reco-card__name { min-width: 0; font-size: 16px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.reco-card__badges { margin: -2px 0 0; }
+.reco-type { font-weight: 600; }
+.reco-type--multi { color: var(--accent); border-color: rgba(102, 192, 244, 0.55); background: rgba(102, 192, 244, 0.1); }
+.reco-card__sum { display: flex; justify-content: space-between; gap: 12px; color: var(--text-muted); font-size: 13.5px; }
+.reco-card__sum strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.reco-card__owner { display: flex; gap: 8px; color: var(--text-muted); font-size: 13.5px; }
+.reco-card__owner strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.reco-card__metrics { display: grid; gap: 10px; }
+.reco-card__metrics .metric__head { font-size: 12.5px; }
+.reco-card__metrics .metric__track { height: 8px; }
+.reco-card__gauge { align-self: center; }
+.reco-card__gauge .gauge { --gauge-size: 88px; }
+.reco-card__store { justify-self: start; }
+
+/* 플레이 시간 비교 (나 / 메이트, 같은 척도) */
+.dual { display: grid; gap: 6px; }
+.dual__line { --metric-color: var(--me); display: grid; grid-template-columns: 52px minmax(0, 1fr) minmax(86px, auto); align-items: center; gap: 10px; }
+.dual__line--mate { --metric-color: var(--mate); }
+.dual__who { color: var(--text-muted); font-size: 12.5px; }
+.dual__num { text-align: right; font-size: 13.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* W5 양방향 */
+.dir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.dir-title { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.dir-who { padding: 4px 12px; border-radius: 999px; font-size: 14px; border: 1px solid; }
+.dir-who--me { color: var(--me); border-color: rgba(102, 192, 244, 0.5); background: rgba(102, 192, 244, 0.1); }
+.dir-who--mate { color: var(--mate); border-color: rgba(145, 134, 207, 0.5); background: rgba(145, 134, 207, 0.12); }
+.dir-arrow { display: inline-flex; color: var(--text-muted); }
+.dir-arrow .icon { width: 20px; height: 20px; }
+.dir-sub { margin: 6px 0 14px; color: var(--text-muted); font-size: 13.5px; }
+.dir-col .reco-card--score { grid-template-columns: 104px minmax(0, 1fr) auto; }
+.dir-col .reco-card__thumb { width: 104px; }
+
+.reco-nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px !important; }
+.data-notice p + p { margin-top: 6px; }
+
+@media (max-width: 1100px) {
+  .dir-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 760px) {
+  .pair { flex-direction: column; align-items: stretch; padding: 20px 18px; }
+  .pair__person, .pair__person--mate { flex-direction: row; justify-content: flex-start; text-align: left; }
+  .pair__center { order: -1; align-self: center; }
+}
+
+@media (max-width: 560px) {
+  .reco-page { --reco-thumb-w: 96px; padding-block: 24px 56px; }
+  .reco-card, .reco-card--score, .dir-col .reco-card--score { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  .dir-col .reco-card__thumb { width: 96px; }
+  .reco-card__gauge { grid-column: 1 / -1; justify-self: start; }
+  .dual__line { grid-template-columns: 44px minmax(0, 1fr); }
+  .dual__num { grid-column: 2; text-align: left; }
+  .tab { flex: 1 1 100%; text-align: center; }
+  .reco-nav .btn { width: 100%; }
+}
