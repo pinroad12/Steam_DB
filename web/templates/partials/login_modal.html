@@ -1,0 +1,13 @@
+<dialog class="modal" id="login-modal" aria-labelledby="login-modal-title" aria-describedby="login-modal-desc">
+  <div class="modal__panel">
+    <h2 class="modal__title" id="login-modal-title">로그인은 시연용입니다</h2>
+    <p class="modal__text" id="login-modal-desc">
+      이 프로젝트 버전에서는 실제 로그인과 회원가입을 제공하지 않습니다.
+      Steam 계정 연동 없이 보유 게임을 직접 입력해 바로 메이트를 찾아보세요.
+    </p>
+    <div class="modal__actions">
+      <button class="btn btn--ghost" type="button" data-modal-close>닫기</button>
+      <a class="btn btn--primary" href="{{ url_for('match_page') }}">메이트 찾기 시작</a>
+    </div>
+  </div>
+</dialog>
