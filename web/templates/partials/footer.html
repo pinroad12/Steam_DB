@@ -1,0 +1,18 @@
+{% from "partials/icons.html" import icon %}
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__brand">
+      <span class="footer__name">{{ icon("gamepad") }} SteamMate</span>
+      <p class="footer__desc">데이터베이스 기반 게임 매칭 및 추천 프로젝트</p>
+    </div>
+    <div class="footer__links">
+      <a href="{{ url_for('index') }}">홈</a>
+      <a href="{{ url_for('match_page') }}">메이트 찾기</a>
+      <a href="{{ url_for('index') }}#about">서비스 소개</a>
+      <a href="{{ github_url }}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </div>
+  <div class="container footer__legal">
+    <p>SteamMate는 Steam 및 Valve Corporation의 공식 서비스가 아니며, 두 회사와 제휴하거나 보증을 받지 않았습니다. 게임 이미지와 상표의 권리는 각 소유자에게 있습니다.</p>
+  </div>
+</footer>
