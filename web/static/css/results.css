@@ -1,0 +1,131 @@
+/* PAGE 03 메이트 추천 결과 화면 및 임시 메이트 화면 스타일 (공통은 base.css, 시각화는 charts.css) */
+
+.results-page { padding-block: 32px 80px; }
+
+/* 분석 로딩 */
+.analyzing { display: flex; flex-direction: column; align-items: center; padding: 72px 24px; text-align: center; }
+.analyzing__icon {
+  position: relative; display: grid; place-items: center; width: 84px; height: 84px; margin-bottom: 28px;
+  color: var(--accent); background: rgba(102, 192, 244, 0.1); border: 1px solid rgba(102, 192, 244, 0.3); border-radius: 50%;
+}
+.analyzing__icon::after {
+  content: ""; position: absolute; inset: -7px; border: 2px solid transparent; border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 1.1s linear infinite;
+}
+.analyzing__icon .icon { width: 38px; height: 38px; }
+.analyzing__title { font-size: clamp(22px, 3.2vw, 30px); font-weight: 800; letter-spacing: -0.01em; }
+.analyzing__text { margin-top: 10px; color: var(--text-muted); }
+.analyzing__note { margin-top: 20px; color: var(--text-muted); font-size: 13px; }
+.progress { width: min(420px, 100%); height: 6px; margin-top: 32px; overflow: hidden; background: var(--border); border-radius: 999px; }
+.progress__bar { width: 34%; height: 100%; background: var(--accent); border-radius: 999px; animation: slide 1.4s ease-in-out infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+
+/* 오류 / 후보 없음 / 임시 화면 */
+.state-card { padding: 44px 32px; text-align: center; }
+.state-card__title { font-size: clamp(22px, 3vw, 28px); font-weight: 800; letter-spacing: -0.01em; }
+.state-card__text { max-width: 560px; margin: 12px auto 0; color: var(--text-muted); }
+.state-card__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.info-card { padding: 20px 24px; color: var(--text-muted); font-size: 14px; }
+.flash-note { margin-bottom: 16px; padding: 14px 20px; }
+
+/* 헤더 */
+.results-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px 24px; margin-bottom: 24px; }
+.results-header__title { font-size: clamp(28px, 4vw, 38px); font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; }
+.results-header__lead { margin-top: 8px; color: var(--text-muted); overflow-wrap: anywhere; }
+.results-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 입력 정보 요약 */
+.stat-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat-tile { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.stat-tile__label { color: var(--text-muted); font-size: 13px; }
+.stat-tile__value { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* 계산 방식 도움말 */
+.help { margin-bottom: 24px; padding: 0 24px; }
+.help__summary { padding: 16px 0; color: var(--accent); font-weight: 600; cursor: pointer; list-style: none; }
+.help__summary::-webkit-details-marker { display: none; }
+.help__summary::before { content: "+"; display: inline-block; width: 18px; font-weight: 800; }
+.help[open] .help__summary::before { content: "−"; }
+.help__summary:focus-visible { outline-offset: 4px; }
+.help__body { padding-bottom: 22px; color: var(--text-muted); font-size: 14.5px; }
+.help__list { display: grid; gap: 12px; margin: 16px 0; }
+.help__item { padding: 12px 16px; background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--metric-ownership); border-radius: var(--radius-sm); }
+.help__item--playtime { border-left-color: var(--metric-playtime); }
+.help__item--genre { border-left-color: var(--metric-genre); }
+.help__item dt { color: var(--text); font-weight: 700; }
+.help__weight { margin-left: 6px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.help__item dd { margin: 4px 0 0; }
+.help__note { padding-top: 4px; }
+
+/* 결과 레이아웃 (약 40:60) */
+.results-grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+.mate-list { display: grid; gap: 16px; }
+
+/* 아바타, 순위 */
+.avatar {
+  display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px;
+  color: var(--accent); background: rgba(102, 192, 244, 0.1); border: 1px solid rgba(102, 192, 244, 0.3); border-radius: 50%;
+}
+.avatar .icon { width: 24px; height: 24px; }
+.avatar--lg { width: 64px; height: 64px; }
+.avatar--lg .icon { width: 32px; height: 32px; }
+.rank-badge {
+  display: inline-grid; place-items: center; flex: none; min-width: 40px; height: 28px; padding: 0 10px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 999px; color: var(--text-muted); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+
+/* 메이트 카드 공통 */
+.mate-card { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.mate-card__name { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.mate-card__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* 1위 강조 카드 */
+.mate-card--best { gap: 22px; padding: 28px; background: #19304A; border-color: rgba(102, 192, 244, 0.7); box-shadow: 0 0 0 1px rgba(102, 192, 244, 0.2), var(--shadow); }
+.mate-card__ribbon { display: inline-flex; align-items: center; align-self: flex-start; gap: 8px; padding: 6px 14px; color: #07111F; background: var(--accent); border-radius: 999px; font-size: 13px; font-weight: 800; letter-spacing: 0.04em; }
+.mate-card__ribbon .icon { width: 18px; height: 18px; }
+.mate-card--best .mate-card__identity { display: flex; align-items: center; gap: 14px; }
+.mate-card--best .mate-card__name { font-size: 24px; letter-spacing: -0.01em; }
+.mate-card--best .mate-card__gauge { align-self: center; }
+.mate-card--best .mate-card__metrics { display: grid; gap: 14px; }
+.mate-card--best .metric__head { font-size: 14px; }
+.mate-card--best .metric__track { height: 10px; background: #2B4361; }
+.mate-card--best .mate-card__actions .btn { flex: 1 1 150px; }
+
+/* 2~5위 카드 */
+.mate-card--compact { gap: 16px; padding: 20px 22px; }
+.mate-card__top { display: flex; align-items: center; gap: 12px; }
+.mate-card__top .mate-card__name { flex: 1; font-size: 17px; }
+.mate-card__metrics--row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+/* 하단 안내 */
+.data-notice { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border); color: #7B8BA0; font-size: 13px; line-height: 1.7; }
+
+/* 임시 메이트 화면 */
+.stub-mate { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 24px auto 0; padding: 14px 20px; max-width: 420px; text-align: left; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); }
+.stub-mate[hidden], #stub-missing[hidden] { display: none; }
+.stub-mate__body { min-width: 0; }
+.stub-mate__name { font-weight: 700; overflow-wrap: anywhere; }
+.stub-mate__meta { color: var(--text-muted); font-size: 13px; }
+
+/* 반응형 */
+@media (max-width: 960px) {
+  .results-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 560px) {
+  .results-page { padding-block: 24px 56px; }
+  .stat-tiles { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .stat-tile { flex-direction: row; justify-content: space-between; align-items: baseline; }
+  .mate-card--best { padding: 22px 18px; }
+  .mate-card--compact { padding: 18px; }
+  .mate-card__metrics--row { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .results-actions, .results-actions .btn { width: 100%; }
+  .state-card { padding: 32px 20px; }
+  .help { padding: 0 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analyzing__icon::after { animation: none; border-top-color: rgba(102, 192, 244, 0.4); }
+  .progress__bar { width: 40%; margin-left: 30%; animation: none; }
+}
