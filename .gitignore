@@ -68,6 +68,11 @@ data/processed/
 # 사용자 데이터 분석 결과
 data/reports/
 
+FRONTEND_SPEC.md
+PROJECT_CONTEXT.md
+
+presentation/
+
 backups/
 steammate_before.sql
 steammate_final.sql
